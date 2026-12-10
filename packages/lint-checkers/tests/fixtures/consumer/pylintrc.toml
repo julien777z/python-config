@@ -30,5 +30,5 @@ shared-model-base = "app_core.models.BaseModel"
 shared-model-exempt-roots = ["scripts"]
 
 [tool.pylint.typing-rules]
-shared-enum-base = "BaseEnum"
+shared-enum-base = "app_core.enums.BaseEnum"
 shared-enum-exempt-roots = ["scripts"]

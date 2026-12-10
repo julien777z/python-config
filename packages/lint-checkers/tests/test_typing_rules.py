@@ -11,7 +11,7 @@ class TestTypingChecker(CheckerTestCase):
     """Test which enum bases, classmethod returns and TypedDict values the typing checker reports."""
 
     CHECKER_CLASS = TypingChecker
-    CONFIG = {"shared_enum_base": "BaseEnum", "shared_enum_exempt_roots": ("scripts",)}
+    CONFIG = {"shared_enum_base": "app.module.BaseEnum", "shared_enum_exempt_roots": ("scripts",)}
 
     @pytest.mark.parametrize(
         ("source", "path"),
@@ -58,7 +58,13 @@ class TestTypingChecker(CheckerTestCase):
         """Test that source following the typing rules is not reported."""
 
         with self.assertNoMessages():
-            self.walk(astroid.parse(source, path=str(repository_root / path)))
+            self.walk(
+                astroid.parse(
+                    source,
+                    module_name=path.removesuffix(".py").replace("/", "."),
+                    path=str(repository_root / path),
+                )
+            )
 
     @pytest.mark.parametrize(
         ("source", "message"),

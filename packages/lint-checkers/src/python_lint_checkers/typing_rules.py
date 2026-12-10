@@ -35,8 +35,8 @@ class TypingChecker(BaseChecker):
             {
                 "default": "",
                 "type": "string",
-                "metavar": "<class name>",
-                "help": "Name of the shared enum base application string enums subclass; "
+                "metavar": "<qualified name>",
+                "help": "Qualified name of the shared enum base application string enums subclass; "
                 "empty turns str-enum-base off.",
             },
         ),
@@ -57,7 +57,7 @@ class TypingChecker(BaseChecker):
         shared_base: str = self.linter.config.shared_enum_base
         exempt_roots: tuple[str, ...] = tuple(self.linter.config.shared_enum_exempt_roots)
 
-        if not shared_base or node.name == shared_base or repository_root(node.root()) in exempt_roots:
+        if not shared_base or node.qname() == shared_base or repository_root(node.root()) in exempt_roots:
             return
 
         if any(base.as_string() in ("StrEnum", "enum.StrEnum") for base in node.bases):
