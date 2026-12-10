@@ -11,8 +11,9 @@ Shared Python tooling and configuration, published as packages every Python repo
 Each package versions independently and releases under its own tag prefix, such as
 `lint-checkers-v0.1.0`. A consumer installs one from its subdirectory:
 
-```text
-python-lint-checkers @ git+https://github.com/julien777z/python-config@lint-checkers-v0.1.0#subdirectory=packages/lint-checkers
+```toml
+[tool.uv.sources]
+python-lint-checkers = { git = "https://github.com/julien777z/python-config", tag = "lint-checkers-v0.1.0", subdirectory = "packages/lint-checkers" }
 ```
 
 The repository is private; each package's README covers the Git credentials CI needs to install it.

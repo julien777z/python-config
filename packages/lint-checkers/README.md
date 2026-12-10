@@ -6,25 +6,20 @@ pytest conventions.
 
 ## Install
 
-Pin a released tag in the consuming repository's development dependencies:
+List the package in the consuming repository's `test` group and pin a released tag as its source:
 
 ```toml
 [dependency-groups]
-dev = [
-    "python-lint-checkers @ git+https://github.com/julien777z/python-config@lint-checkers-v0.1.0#subdirectory=packages/lint-checkers",
-]
-```
+test = ["python-lint-checkers"]
 
-With Poetry:
-
-```toml
-[tool.poetry.group.dev.dependencies]
+[tool.uv.sources]
 python-lint-checkers = { git = "https://github.com/julien777z/python-config", tag = "lint-checkers-v0.1.0", subdirectory = "packages/lint-checkers" }
 ```
 
 The repository is private, so every machine that installs the package needs Git credentials that
-can read it. In GitHub Actions, create a read-only token for it and route GitHub URLs through the
-token before installing:
+can read it. In GitHub Actions, create a read-only token for it from a GitHub App installed on the
+`julien777z` account with read access to `python-config`, and route GitHub URLs through the token
+before installing:
 
 ```yaml
 - name: Create Private Repository Read Token
@@ -33,7 +28,7 @@ token before installing:
   with:
     client-id: ${{ vars.PRIVATE_REPOSITORY_CLIENT_ID }}
     private-key: ${{ secrets.PRIVATE_REPOSITORY_APP_KEY }}
-    owner: ${{ github.repository_owner }}
+    owner: julien777z
     repositories: python-config
     permission-contents: read
 
@@ -76,7 +71,7 @@ does.
 | --- | --- | --- | --- |
 | `shared-model-base` | `pydantic_rules` | empty | Qualified name of the base model application models subclass, such as `app_core.models.BaseModel`. Empty turns `plain-pydantic-model` off. |
 | `shared-model-exempt-roots` | `pydantic_rules` | none | Top-level directories whose models keep `pydantic.BaseModel`, such as `scripts` and `tests`. |
-| `shared-enum-base` | `typing_rules` | empty | Class name of the base application string enums subclass, such as `BaseEnum`. Empty turns `str-enum-base` off. |
+| `shared-enum-base` | `typing_rules` | empty | Qualified name of the base application string enums subclass, such as `app_core.enums.BaseEnum`. Empty turns `str-enum-base` off. |
 | `shared-enum-exempt-roots` | `typing_rules` | none | Top-level directories whose string enums keep `StrEnum`. |
 
 ```toml
@@ -85,7 +80,7 @@ shared-model-base = "app_core.models.BaseModel"
 shared-model-exempt-roots = ["scripts", "tests"]
 
 [tool.pylint.typing-rules]
-shared-enum-base = "BaseEnum"
+shared-enum-base = "app_core.enums.BaseEnum"
 shared-enum-exempt-roots = ["scripts"]
 ```
 
