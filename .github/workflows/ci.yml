@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, Type Check and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set Up uv
+        uses: astral-sh/setup-uv@v10
+      - name: Install Workspace
+        run: uv sync --locked
+      - name: Check Formatting
+        run: uv run black --check .
+      - name: Run Ruff
+        run: uv run ruff check .
+      - name: Run Pyright
+        run: uv run pyright
+      - name: Run Pylint
+        run: uv run pylint packages
+      - name: Run Tests
+        run: uv run pytest
+      - name: Build Packages
+        run: uv build --all-packages
