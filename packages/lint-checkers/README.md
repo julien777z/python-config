@@ -38,8 +38,7 @@ before installing:
   run: git config --global url."https://x-access-token:${PRIVATE_REPOSITORY_TOKEN}@github.com/".insteadOf "https://github.com/"
 ```
 
-The GitHub App must be installed on `python-config` with read access to its contents. Locally, an
-authenticated `gh` (`gh auth setup-git`) or SSH credentials for GitHub are enough.
+Locally, an authenticated `gh` (`gh auth setup-git`) or SSH credentials for GitHub are enough.
 
 ## Configure
 
