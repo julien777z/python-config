@@ -16,30 +16,6 @@ test = ["python-lint-checkers"]
 python-lint-checkers = { git = "https://github.com/julien777z/python-config", tag = "lint-checkers-v0.1.0", subdirectory = "packages/lint-checkers" }
 ```
 
-The repository is private, so every machine that installs the package needs Git credentials that
-can read it. In GitHub Actions, create a read-only token for it from a GitHub App installed on the
-`julien777z` account with read access to `python-config`, and route GitHub URLs through the token
-before installing:
-
-```yaml
-- name: Create Private Repository Read Token
-  id: token
-  uses: actions/create-github-app-token@v3
-  with:
-    client-id: ${{ vars.PRIVATE_REPOSITORY_CLIENT_ID }}
-    private-key: ${{ secrets.PRIVATE_REPOSITORY_APP_KEY }}
-    owner: julien777z
-    repositories: python-config
-    permission-contents: read
-
-- name: Authenticate Private Repository Dependencies
-  env:
-    PRIVATE_REPOSITORY_TOKEN: ${{ steps.token.outputs.token }}
-  run: git config --global url."https://x-access-token:${PRIVATE_REPOSITORY_TOKEN}@github.com/".insteadOf "https://github.com/"
-```
-
-Locally, an authenticated `gh` (`gh auth setup-git`) or SSH credentials for GitHub are enough.
-
 ## Configure
 
 List the plugins in `load-plugins`:
