@@ -23,17 +23,19 @@ jobs:
         uses: actions/checkout@v7
       - name: Set Up uv
         uses: astral-sh/setup-uv@v10
+      - name: Check Lock
+        run: uv lock --check
       - name: Install Workspace
         run: uv sync --locked
       - name: Check Formatting
-        run: uv run black --check .
+        run: uv run --locked black --check .
       - name: Run Ruff
-        run: uv run ruff check .
+        run: uv run --locked ruff check .
       - name: Run Pyright
-        run: uv run pyright
+        run: uv run --locked pyright
       - name: Run Pylint
-        run: uv run pylint packages
+        run: uv run --locked pylint packages
       - name: Run Tests
-        run: uv run pytest
+        run: uv run --locked pytest
       - name: Build Packages
         run: uv build --all-packages
