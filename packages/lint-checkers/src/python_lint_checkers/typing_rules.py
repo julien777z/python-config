@@ -28,6 +28,7 @@ class TypingChecker(BaseChecker):
             "A TypedDict value is built by calling its constructor with keyword arguments.",
         ),
     }
+
     options = (
         (
             "shared-enum-base",

@@ -44,6 +44,7 @@ class PydanticChecker(BaseChecker):
             "Owned models convert through a from_<source> classmethod, a merged model or a nested field.",
         ),
     }
+
     options = (
         (
             "shared-model-base",
