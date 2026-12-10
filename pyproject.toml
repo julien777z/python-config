@@ -1,0 +1,87 @@
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+python-lint-checkers = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "black>=26.12.0",
+    "pydantic>=2.14.4",
+    "pylint>=4.2.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "python-lint-checkers",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["packages/*/tests"]
+addopts = ["--import-mode=importlib"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py315"
+src = ["packages/*/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S", "PGH003", "PGH004", "RUF100", "UP", "TID251", "TID252", "SIM", "PERF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Pytest reports a failed check through the assert statement.
+"packages/*/tests/**" = ["S101"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "Name the precise type, or use object, a TypeVar or a Protocol."
+"dataclasses.dataclass".msg = "Use a Pydantic model."
+"typing.NamedTuple".msg = "Use a Pydantic model."
+"collections.namedtuple".msg = "Use a Pydantic model."
+
+[tool.black]
+line-length = 110
+
+[tool.pyright]
+pythonVersion = "3.15"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "strict"
+include = ["packages"]
+exclude = ["**/__pycache__", "**/.venv"]
+# These report a dependency's missing or incomplete types, which are that package's to fix.
+reportMissingTypeStubs = false
+reportUnknownArgumentType = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnnecessaryTypeIgnoreComment = true
+# The smoke test's consumer fixture imports its own packages from its own root.
+executionEnvironments = [{ root = "packages/lint-checkers/tests/fixtures/consumer" }, { root = "." }]
+
+[tool.pylint.main]
+load-plugins = [
+    "python_lint_checkers.comments",
+    "python_lint_checkers.constants",
+    "python_lint_checkers.control_flow",
+    "python_lint_checkers.docstrings",
+    "python_lint_checkers.fastapi_rules",
+    "python_lint_checkers.layout",
+    "python_lint_checkers.naming",
+    "python_lint_checkers.pydantic_rules",
+    "python_lint_checkers.testing_rules",
+    "python_lint_checkers.typing_rules",
+]
+ignore = [".venv"]
+# The smoke test's consumer fixture breaks each rule on purpose.
+ignore-paths = ["packages/lint-checkers/tests/fixtures/"]
+max-line-length = 110
+# C0114 contradicts the no-module-docstring rule. Pytest injects fixtures by parameter name (W0621).
+# Pyright checks attribute access and imported names against type stubs (no-member, no-name-in-module).
+# Ruff owns import order. A checker's visit methods are its whole interface (too-few-public-methods).
+disable = [
+    "C0114",
+    "W0621",
+    "no-member",
+    "no-name-in-module",
+    "wrong-import-order",
+    "too-few-public-methods",
+]
+enable = ["useless-suppression"]
