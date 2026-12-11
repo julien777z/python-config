@@ -5,22 +5,26 @@ members = ["packages/*"]
 python-lint-checkers = { workspace = true }
 
 [dependency-groups]
-test = [
+dev = [
     "black>=26.12.0",
-    "pydantic>=2.14.4",
     "pylint>=4.2.0",
     "pyright>=1.1.414",
-    "pytest>=9.2.0",
     "python-lint-checkers",
     "ruff>=0.17.6",
 ]
+test = [
+    "pydantic>=2.14.4",
+    "pytest>=9.2.0",
+    "python-lint-checkers",
+]
 
 [tool.uv]
-default-groups = ["test"]
+default-groups = ["dev", "test"]
 
 [tool.pytest.ini_options]
+filterwarnings = ["error"]
+addopts = "-q --import-mode=importlib"
 testpaths = ["packages/*/tests"]
-addopts = ["--import-mode=importlib"]
 
 [tool.ruff]
 line-length = 110
@@ -76,12 +80,13 @@ ignore = [".venv"]
 # The smoke test's consumer fixture breaks each rule on purpose.
 ignore-paths = ["packages/lint-checkers/tests/fixtures/"]
 max-line-length = 110
-# C0114 contradicts the no-module-docstring rule. Pytest injects fixtures by parameter name (W0621).
+# missing-module-docstring contradicts the module-docstring rule. Pytest injects fixtures by parameter
+# name (redefined-outer-name).
 # Pyright checks attribute access and imported names against type stubs (no-member, no-name-in-module).
 # Ruff owns import order. A checker's visit methods are its whole interface (too-few-public-methods).
 disable = [
-    "C0114",
-    "W0621",
+    "missing-module-docstring",
+    "redefined-outer-name",
     "no-member",
     "no-name-in-module",
     "wrong-import-order",
