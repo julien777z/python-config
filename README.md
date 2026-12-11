@@ -16,7 +16,7 @@ Each package versions independently and releases under its own tag prefix, such 
 python-lint-checkers = { git = "https://github.com/julien777z/python-config", tag = "lint-checkers-v0.1.0", subdirectory = "packages/lint-checkers" }
 ```
 
-## Releasing
+## Release
 
 Run the **Release** workflow from the Actions tab, choosing the package and a `patch` or `minor`
 increment. It runs the lint and test workflows, raises the package's version, commits and tags it

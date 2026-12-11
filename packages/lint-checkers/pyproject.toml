@@ -1,6 +1,6 @@
 [project]
 name = "python-lint-checkers"
-version = "0.1.0"
+version = "0.0.0"
 description = "Pylint plugins enforcing the shared Python rules Ruff and Pyright cannot express"
 authors = [
     { name = "Julien Kmec", email = "me@julien.dev" }

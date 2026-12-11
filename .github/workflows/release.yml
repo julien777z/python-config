@@ -61,7 +61,9 @@ jobs:
           echo "new=$(uv version --short)" >> "$GITHUB_OUTPUT"
 
       - name: Build package
-        run: uv build "packages/${{ inputs.package }}" --out-dir dist
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: uv build "packages/$PACKAGE" --out-dir dist
 
       - name: Commit, tag, and push the version bump
         env:
