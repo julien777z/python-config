@@ -1,8 +1,6 @@
 # Python Lint Checkers
 
-Pylint plugins enforcing the shared Python rules that Ruff and Pyright cannot express: comment and
-docstring shape, blank-line layout, naming, constants, control flow, typing, Pydantic, FastAPI and
-pytest conventions.
+Pylint plugins enforcing the shared Python rules that Ruff and Pyright cannot express.
 
 ## Installation
 
@@ -18,23 +16,15 @@ python-lint-checkers = { git = "https://github.com/julien777z/python-config", ta
 
 ## Configure
 
-List the plugins in `load-plugins`:
+Load every checker with one plugin:
 
 ```toml
 [tool.pylint.main]
-load-plugins = [
-    "python_lint_checkers.comments",
-    "python_lint_checkers.constants",
-    "python_lint_checkers.control_flow",
-    "python_lint_checkers.docstrings",
-    "python_lint_checkers.fastapi_rules",
-    "python_lint_checkers.layout",
-    "python_lint_checkers.naming",
-    "python_lint_checkers.pydantic_rules",
-    "python_lint_checkers.testing_rules",
-    "python_lint_checkers.typing_rules",
-]
+load-plugins = ["python_lint_checkers.all"]
 ```
+
+Each checker module is also a plugin of its own, such as `python_lint_checkers.naming`, for loading
+only some of them.
 
 Run Pylint from the repository root. The checkers read a module's top-level directory, and whether
 it belongs to the repository at all, against the working directory, as Pylint's own `source-roots`

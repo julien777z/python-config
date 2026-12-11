@@ -1,16 +1,5 @@
 [tool.pylint.main]
-load-plugins = [
-    "python_lint_checkers.comments",
-    "python_lint_checkers.constants",
-    "python_lint_checkers.control_flow",
-    "python_lint_checkers.docstrings",
-    "python_lint_checkers.fastapi_rules",
-    "python_lint_checkers.layout",
-    "python_lint_checkers.naming",
-    "python_lint_checkers.pydantic_rules",
-    "python_lint_checkers.testing_rules",
-    "python_lint_checkers.typing_rules",
-]
+load-plugins = ["python_lint_checkers.all"]
 disable = ["all"]
 enable = [
     "comment-shape",
