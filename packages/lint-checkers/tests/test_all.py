@@ -54,7 +54,7 @@ def test_all_plugin_registers_every_checker_module(
     [[ALL_PLUGIN, "python_lint_checkers.comments"], ["python_lint_checkers.comments", ALL_PLUGIN]],
     ids=["all-first", "single-first"],
 )
-def test_all_plugin_beside_a_single_plugin_registers_it_once(plugin_names: list[str]) -> None:
+def test_single_plugin_beside_all_registers_once(plugin_names: list[str]) -> None:
     """Test that listing the all plugin beside a single plugin registers that plugin's checker once."""
 
     linter = PyLinter()
