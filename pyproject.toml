@@ -69,16 +69,13 @@ ignore = [".venv"]
 # The smoke test's consumer fixture breaks each rule on purpose.
 ignore-paths = ["packages/lint-checkers/tests/fixtures/"]
 max-line-length = 110
-# missing-module-docstring contradicts the module-docstring rule. Pytest injects fixtures by parameter
-# name (redefined-outer-name).
+# missing-module-docstring contradicts the module-docstring rule.
 # Pyright checks attribute access and imported names against type stubs (no-member, no-name-in-module).
-# Ruff owns import order. A checker's visit methods are its whole interface (too-few-public-methods).
+# Ruff owns import order.
 disable = [
     "missing-module-docstring",
-    "redefined-outer-name",
     "no-member",
     "no-name-in-module",
     "wrong-import-order",
-    "too-few-public-methods",
 ]
 enable = ["useless-suppression"]
