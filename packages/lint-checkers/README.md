@@ -1,10 +1,10 @@
-# python-lint-checkers
+# Python Lint Checkers
 
 Pylint plugins enforcing the shared Python rules that Ruff and Pyright cannot express: comment and
 docstring shape, blank-line layout, naming, constants, control flow, typing, Pydantic, FastAPI and
 pytest conventions.
 
-## Install
+## Installation
 
 List the package in the consuming repository's `test` group and pin a released tag as its source:
 
@@ -81,9 +81,6 @@ reported for subclassing `pydantic.BaseModel`.
 
 ## Release
 
-1. Raise `version` in this package's `pyproject.toml` by semantic versioning: a new message or a
-   message reporting more code is a minor release before 1.0 and a major one after it.
-2. Merge the change to `main`.
-3. Tag the merge commit `lint-checkers-v<version>` and push the tag:
-   `git tag lint-checkers-v0.2.0 && git push origin lint-checkers-v0.2.0`.
-4. Move each consumer's pin to the new tag.
+Raise the version with the repository's **Release** workflow: `minor` for a new message, a message
+reporting more code, or a changed option, `patch` for anything else. Then move each consumer's pin
+to the new `lint-checkers-v<version>` tag.
