@@ -32,4 +32,4 @@ uv build --all-packages  # build every package
 ```
 
 A new package is a new directory under `packages/` with its own `pyproject.toml`, `README.md`,
-`src/` and `tests/`, a row in the table above, and an option in the Release workflow's package list.
+`src/` and `tests/`, a row in the table above, and an option in the Publish Release workflow's package list.
