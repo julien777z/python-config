@@ -2,6 +2,25 @@
 
 Pylint plugins enforcing the shared Python rules that Ruff and Pyright cannot express.
 
+## Features
+
+- **Comments:** no inline suppressions, separator rules, long comments or comments above the imports.
+- **Constants:** module constants are `Final`, patterns are compiled once, and HTTP statuses are
+  `HTTPStatus` members.
+- **Control flow:** find-first loops become `next()`, and dispatch over one subject becomes `match`.
+- **Docstrings:** single-line docstrings, and no module docstrings.
+- **FastAPI:** handlers await their data before building the response, routes carry no metadata, and
+  each module declares one router named for its surface.
+- **Layout:** blank lines around exits, docstrings, multi-line statements and blocks, and `__init__.py`
+  files that only re-export.
+- **Naming:** no leading underscores outside nested definitions, module loggers named `logger`, and
+  `TypedDict` names without a type suffix.
+- **Pydantic:** application models subclass the shared base model, fields and validators stay plain,
+  and models never convert through another model's dump.
+- **Testing:** no redundant asyncio markers, and parametrized cases carry ids.
+- **Typing:** string enums subclass the shared enum base, classmethods returning their class use
+  `Self`, and `TypedDict` values are built through their constructor.
+
 ## Installation
 
 List the package in the consuming repository's `test` group and pin a released tag as its source:
