@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from astroid import MANAGER
 from pylint.lint import Run
 from pylint.reporters import CollectingReporter
 
@@ -11,6 +12,9 @@ def test_configured_plugins_report_each_rule(monkeypatch: pytest.MonkeyPatch) ->
     consumer = Path(__file__).parent / "fixtures" / "consumer"
 
     monkeypatch.chdir(consumer)
+
+    # astroid caches modules and failed imports process-wide; start as a fresh Pylint process does.
+    MANAGER.clear_cache()
 
     reporter = CollectingReporter()
 

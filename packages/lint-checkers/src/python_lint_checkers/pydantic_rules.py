@@ -1,4 +1,3 @@
-from functools import cache
 from typing import Final
 
 from astroid import MANAGER, Instance, nodes
@@ -67,6 +66,17 @@ class PydanticChecker(BaseChecker):
         ),
     )
 
+    shared_dependencies: frozenset[str] = frozenset()
+
+    def open(self) -> None:
+        """Collect the shared base model's run-time dependencies afresh for each Pylint run."""
+
+        shared_base: str = self.linter.config.shared_model_base
+
+        self.shared_dependencies = (
+            shared_model_dependencies(shared_base.rsplit(".", 1)[0]) if shared_base else frozenset()
+        )
+
     def visit_call(self, node: nodes.Call) -> None:
         """Report description-only fields, lambda validators and models built from a dump."""
 
@@ -93,7 +103,7 @@ class PydanticChecker(BaseChecker):
         if not shared_base or repository_root(module) in exempt_roots:
             return
 
-        if module.name in shared_model_dependencies(shared_base.rsplit(".", 1)[0]):
+        if module.name in self.shared_dependencies:
             return
 
         if any(
@@ -102,7 +112,6 @@ class PydanticChecker(BaseChecker):
             self.add_message("plain-pydantic-model", node=node, args=(shared_base,))
 
 
-@cache
 def shared_model_dependencies(shared_module: str) -> frozenset[str]:
     """Collect the shared base model's module and the modules of its package it imports at run time."""
 
@@ -139,14 +148,22 @@ def runtime_imports(module: nodes.Module, package: str) -> list[str]:
             and statement.modname is not None
             and is_within_package(statement.modname, package)
         ):
-            imported.append(statement.modname)
-            imported.extend(f"{statement.modname}.{name}" for name, _ in statement.names)
+            imported.extend(imported_from(statement.modname, name) for name, _ in statement.names)
         elif isinstance(statement, nodes.Import):
             imported.extend(name for name, _ in statement.names if is_within_package(name, package))
 
-    parents = {name.rsplit(".", depth)[0] for name in imported for depth in range(1, name.count(".") + 1)}
+    return imported
 
-    return [*imported, *parents]
+
+def imported_from(package: str, name: str) -> str:
+    """Name the module a from-import of a name depends on: its submodule, else the package defining it."""
+
+    try:
+        MANAGER.ast_from_module_name(f"{package}.{name}")
+    except AstroidBuildingError:
+        return package
+
+    return f"{package}.{name}"
 
 
 def is_within_package(module_name: str, package: str) -> bool:
