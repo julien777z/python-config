@@ -1,0 +1,23 @@
+[tool.pylint.main]
+load-plugins = ["python_lint_checkers.all"]
+disable = ["all"]
+enable = [
+    "comment-shape",
+    "constants",
+    "control-flow",
+    "docstring-shape",
+    "fastapi-rules",
+    "file-layout",
+    "naming",
+    "pydantic-rules",
+    "testing-rules",
+    "typing-rules",
+]
+
+[tool.pylint.pydantic-rules]
+shared-model-base = "app_core.models.BaseModel"
+shared-model-exempt-roots = ["scripts"]
+
+[tool.pylint.typing-rules]
+shared-enum-base = "app_core.enums.BaseEnum"
+shared-enum-exempt-roots = ["scripts"]
