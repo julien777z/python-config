@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package directory under packages/ to release
+        required: true
+        type: choice
+        options:
+          - lint-checkers
+      version_increment:
+        description: Version increment type
+        required: false
+        type: choice
+        default: patch
+        options:
+          - patch
+          - minor
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  lint:
+    name: Lint
+    uses: ./.github/workflows/lint.yml
+    permissions:
+      contents: read
+
+  tests:
+    name: Tests
+    uses: ./.github/workflows/run_tests.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Build and release
+    needs: [lint, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version-file: ".python-version"
+
+      - name: Bump version
+        id: bump
+        working-directory: packages/${{ inputs.package }}
+        env:
+          VERSION_INCREMENT: ${{ inputs.version_increment }}
+        run: |
+          uv version --bump "$VERSION_INCREMENT"
+          echo "new=$(uv version --short)" >> "$GITHUB_OUTPUT"
+
+      - name: Build package
+        run: uv build "packages/${{ inputs.package }}" --out-dir dist
+
+      - name: Commit, tag, and push the version bump
+        env:
+          TAG: ${{ inputs.package }}-v${{ steps.bump.outputs.new }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git commit -am "Release $TAG"
+          git tag "$TAG"
+          git push origin HEAD "$TAG"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: "${{ inputs.package }}-v${{ steps.bump.outputs.new }}"
+          name: "Release ${{ inputs.package }}-v${{ steps.bump.outputs.new }}"
+          draft: false
+          prerelease: false
+          files: |
+            dist/*
