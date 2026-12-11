@@ -64,23 +64,5 @@ reported for subclassing `pydantic.BaseModel`.
 
 ## Messages
 
-| Plugin | Checker | Messages |
-| --- | --- | --- |
-| `comments` | `comment-shape` | `inline-suppression`, `decorative-comment`, `comment-too-long`, `comment-before-code` |
-| `constants` | `constants` | `uncompiled-regex`, `http-status-literal`, `constant-without-final` |
-| `control_flow` | `control-flow` | `find-first-loop`, `if-dispatch` |
-| `docstrings` | `docstring-shape` | `docstring-too-long`, `module-docstring` |
-| `fastapi_rules` | `fastapi-rules` | `awaited-response-argument`, `route-metadata`, `router-name`, `multiple-routers` |
-| `layout` | `file-layout` | `missing-blank-before-exit`, `missing-blank-after-docstring`, `missing-blank-after-multiline-statement`, `missing-blank-after-block`, `init-implementation` |
-| `naming` | `naming` | `leading-underscore-name`, `logger-name`, `typed-dict-suffix` |
-| `pydantic_rules` | `pydantic-rules` | `description-only-field`, `lambda-validator`, `plain-pydantic-model`, `model-dump-copy` |
-| `testing_rules` | `testing-rules` | `asyncio-mark`, `parametrize-without-ids` |
-| `typing_rules` | `typing-rules` | `str-enum-base`, `classmethod-self-return`, `typed-dict-literal` |
-
-`pylint --help-msg=<message>` prints the rule behind each message.
-
-## Release
-
-Raise the version with the repository's **Release** workflow: `minor` for a new message, a message
-reporting more code, or a changed option, `patch` for anything else. Then move each consumer's pin
-to the new `lint-checkers-v<version>` tag.
+`pylint --list-msgs-enabled` lists every message the plugins add, and `pylint --help-msg=<message>`
+prints the rule behind one.
