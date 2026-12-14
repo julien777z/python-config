@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 dist/
+
+# Agent working files: screenshots, recordings and notes
+.agent_sources/
