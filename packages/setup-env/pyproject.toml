@@ -1,0 +1,27 @@
+[project]
+name = "python-setup-env"
+version = "0.0.0"
+description = "Command that writes a project's .env.local from its .env.example"
+authors = [
+    { name = "Julien Kmec", email = "me@julien.dev" }
+]
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.12,<3.16"
+dependencies = [
+    "pydantic>=2.10,<3",
+]
+
+[project.scripts]
+setup-env = "python_setup_env.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/julien777z/python-config"
+Repository = "https://github.com/julien777z/python-config"
+
+[tool.uv.build-backend]
+module-name = "python_setup_env"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
