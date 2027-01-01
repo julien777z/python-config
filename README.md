@@ -7,6 +7,7 @@ Shared Python tooling and configuration, published as packages every Python repo
 | Package | Directory | Purpose |
 | --- | --- | --- |
 | `python-lint-checkers` | [`packages/lint-checkers`](packages/lint-checkers) | Pylint plugins enforcing the shared Python rules |
+| `python-setup-env` | [`packages/setup-env`](packages/setup-env) | `setup-env` command that writes a project's `.env.local` from its `.env.example` |
 
 Each package versions independently and releases under its own tag prefix, such as
 `lint-checkers-v0.1.0`. A consumer installs one from its subdirectory:

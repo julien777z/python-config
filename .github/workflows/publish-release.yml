@@ -9,6 +9,7 @@ on:
         type: choice
         options:
           - lint-checkers
+          - setup-env
       version_increment:
         description: Version increment type
         required: false

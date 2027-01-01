@@ -37,3 +37,6 @@ jobs:
 
       - name: Build packages
         run: uv build --all-packages
+
+      - name: Test the built setup-env package on Python 3.12, the oldest version it supports
+        run: uvx --python 3.12 --with python-dotenv --with dist/python_setup_env-*.whl pytest packages/setup-env/tests

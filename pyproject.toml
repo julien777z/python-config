@@ -3,6 +3,7 @@ members = ["packages/*"]
 
 [tool.uv.sources]
 python-lint-checkers = { workspace = true }
+python-setup-env = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -15,7 +16,9 @@ dev = [
 test = [
     "pydantic>=2.14.4",
     "pytest>=9.2.0",
+    "python-dotenv>=1.2.5",
     "python-lint-checkers",
+    "python-setup-env",
 ]
 
 [tool.uv]
@@ -30,6 +33,7 @@ testpaths = ["packages/*/tests"]
 line-length = 110
 target-version = "py315"
 src = ["packages/*/src"]
+per-file-target-version = { "packages/setup-env/**" = "py312" }
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "S", "PGH003", "PGH004", "RUF100", "UP", "TID251", "TID252", "SIM", "PERF"]
@@ -61,7 +65,11 @@ reportUnknownMemberType = false
 reportUnknownVariableType = false
 reportUnnecessaryTypeIgnoreComment = true
 # The smoke test's consumer fixture imports its own packages from its own root.
-executionEnvironments = [{ root = "packages/lint-checkers/tests/fixtures/consumer" }, { root = "." }]
+executionEnvironments = [
+    { root = "packages/lint-checkers/tests/fixtures/consumer" },
+    { root = "packages/setup-env", pythonVersion = "3.12" },
+    { root = "." },
+]
 
 [tool.pylint.main]
 load-plugins = ["python_lint_checkers.all"]
