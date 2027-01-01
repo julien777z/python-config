@@ -2,7 +2,7 @@ import tomllib
 from pathlib import Path
 from typing import Final
 
-from python_setup_env.models.config import SetupEnvConfig
+from python_setup_env.models.config import ProjectManifest, SetupEnvConfig
 
 MANIFEST_FILE_NAME: Final[str] = "pyproject.toml"
 
@@ -26,4 +26,4 @@ def read_setup_env_config(root: Path) -> SetupEnvConfig:
 
     manifest = tomllib.loads((root / MANIFEST_FILE_NAME).read_text(encoding="utf-8"))
 
-    return SetupEnvConfig.model_validate(manifest.get("tool", {}).get("setup-env", {}))
+    return ProjectManifest.model_validate(manifest).setup_env
