@@ -55,20 +55,23 @@ def merge_json_map(name: str, example_value: str, local_value: str) -> str:
     )
 
 
+def merge_json_maps(
+    base: Mapping[str, str], values: Mapping[str, str], names: Collection[str]
+) -> dict[str, str]:
+    """Return the named JSON maps both sides set, each merged."""
+
+    return {
+        name: merge_json_map(name, base[name], values[name])
+        for name in names
+        if base.get(name) and values.get(name)
+    }
+
+
 def merge_environment(example_text: str, local: Mapping[str, str], json_maps: Collection[str]) -> str:
     """Return the example's text holding the local values, followed by the settings only they name."""
 
     example = parse_env_text(example_text)
-
-    merged = {
-        **example,
-        **local,
-        **{
-            name: merge_json_map(name, example[name], local[name])
-            for name in json_maps
-            if example.get(name) and local.get(name)
-        },
-    }
+    merged = {**example, **local, **merge_json_maps(example, local, json_maps)}
 
     lines: list[str] = []
 
