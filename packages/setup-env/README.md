@@ -36,6 +36,15 @@ The command works on the nearest directory holding a `pyproject.toml`, from the 
 
 A blank value in `.env.local` counts as unset, so the setting takes the example's value.
 
+A value of your own holding `$` is written in single quotes, so most readers take it literally. These
+still expand it:
+
+| Reader | Expands |
+| --- | --- |
+| Next.js | Any `$` not written as `\$` |
+| python-dotenv | `${NAME}` |
+| Docker Compose | A `$` in a value that also holds a line break, two backslashes in a row or a final backslash |
+
 ## Configure
 
 ```toml

@@ -79,10 +79,9 @@ def merge_environment(example_text: str, local: Mapping[str, str], json_maps: Co
         body = line.rstrip("\r\n")
         assignment = ASSIGNMENT_PATTERN.match(body)
 
-        if assignment is None:
+        if assignment is None or merged[name := assignment.group("name")] == example[name]:
             lines.append(line)
         else:
-            name = assignment.group("name")
             ending = line[len(body) :]
             lines.append(f"{assignment.group('indent')}{name}={format_env_value(merged[name])}{ending}")
 
@@ -128,19 +127,20 @@ def synchronize_environment_file(
     if not path.is_file() or path.read_bytes() != content.encode():
         replace_file_text(path, content)
 
-    example_names = parse_env_text(example_text).keys()
+    example = parse_env_text(example_text)
+    resolved = parse_env_text(content)
 
     logger.info(
-        "%s: %d settings of your own, %d from %s, %d only in %s.",
+        "%s: %d settings from %s, %d with a value of your own, %d only in %s.",
         path,
-        len(example_names & own.keys()),
-        len(example_names - own.keys()),
+        sum(resolved[name] == value for name, value in example.items()),
         ENV_EXAMPLE_FILE_NAME,
-        len(own.keys() - example_names),
+        sum(resolved[name] != value for name, value in example.items()),
+        len(resolved.keys() - example.keys()),
         ENV_LOCAL_FILE_NAME,
     )
 
-    return parse_env_text(content)
+    return resolved
 
 
 def find_unsupplied_settings(

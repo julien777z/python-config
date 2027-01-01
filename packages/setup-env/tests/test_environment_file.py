@@ -22,14 +22,14 @@ class TestEnvironmentFile:
     def test_first_write_copies_example(self, project: Path) -> None:
         """Test that a new file holds the example's text and is private to its owner."""
 
-        example = "# Server\nPORT=8000\n\nTITLE='two words'\n"
+        example = '# Server\nPORT=8000 # note\n\nTITLE="two words"\nSITE_URL=$API_URL\n'
         (project / ".env.example").write_text(example, encoding="utf-8")
 
         write_local_environment(project, SetupEnvConfig(), {"PORT": "9000"})
 
         local_file = project / ".env.local"
 
-        assert local_file.read_text(encoding="utf-8") == '# Server\nPORT=8000\n\nTITLE="two words"\n'
+        assert local_file.read_text(encoding="utf-8") == example
         assert stat.S_IMODE(local_file.stat().st_mode) == 0o600
 
     def test_missing_example_refused(self, project: Path) -> None:
@@ -40,7 +40,9 @@ class TestEnvironmentFile:
 
         assert not (project / ".env.local").exists()
 
-    def test_local_values_merged(self, project: Path, commit_example: Callable[[str], None]) -> None:
+    def test_local_values_merged(
+        self, project: Path, commit_example: Callable[[str], None], caplog: pytest.LogCaptureFixture
+    ) -> None:
         """Test which local values stay, which follow the example and which count as unset."""
 
         commit_example("CHANGED=old\nSWAPPED=old\nOWN=default\nBLANK=default\n")
@@ -51,12 +53,15 @@ class TestEnvironmentFile:
             "ZONE=mine\nCHANGED=old\nSWAPPED=new\nOWN=mine\nBLANK=\nALLOWED=\n", encoding="utf-8"
         )
 
-        write_local_environment(project, SetupEnvConfig(), {})
+        with caplog.at_level(logging.INFO):
+            write_local_environment(project, SetupEnvConfig(), {})
 
         assert local_file.read_text(encoding="utf-8") == (
             "CHANGED=new\nSWAPPED=new\nOWN=mine\nBLANK=default\n"
             "\n# Keys present only in .env.local\nALLOWED=\nZONE=mine\n"
         )
+
+        assert "2 settings from .env.example, 2 with a value of your own, 2 only in .env.local" in caplog.text
 
     def test_second_run_changes_nothing(self, project: Path) -> None:
         """Test that a rerun with nothing to change leaves the file alone."""

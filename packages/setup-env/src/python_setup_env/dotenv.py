@@ -5,6 +5,8 @@ from typing import Final
 
 UNQUOTED_COMMENT_PATTERN: Final[re.Pattern[str]] = re.compile(r"(?<!\\)\s+#")
 UNQUOTED_VALUE_PATTERN: Final[re.Pattern[str]] = re.compile(r"[A-Za-z0-9_./:@%+\-!?]+")
+SINGLE_QUOTED_PATTERN: Final[re.Pattern[str]] = re.compile(r"'(?P<value>(?:\\'|[^'])*)'")
+SINGLE_QUOTE_UNSAFE_PATTERN: Final[re.Pattern[str]] = re.compile(r"[\r\n]|\\(?=['\\]|\Z)")
 ASSIGNMENT_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"^(?P<indent>\s*)(?:export\s+)?(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?P<value>.*)$"
 )
@@ -19,9 +21,9 @@ def parse_env_value(raw: str) -> str:
         case "":
             return ""
         case "'":
-            end = text.rfind("'")
+            quoted = SINGLE_QUOTED_PATTERN.match(text)
 
-            return text[1:end] if end > 0 else text[1:]
+            return text[1:] if quoted is None else quoted.group("value").replace("\\'", "'")
         case '"':
             return parse_double_quoted_env_value(text)
         case _:
@@ -56,6 +58,11 @@ def format_env_value(value: str) -> str:
 
     if value == "" or UNQUOTED_VALUE_PATTERN.fullmatch(value):
         return value
+
+    if ("$" in value or "'" not in value) and not SINGLE_QUOTE_UNSAFE_PATTERN.search(value):
+        escaped = value.replace("'", "\\'")
+
+        return f"'{escaped}'"
 
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     escaped = escaped.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
